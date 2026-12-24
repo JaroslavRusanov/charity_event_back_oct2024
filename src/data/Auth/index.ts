@@ -9,7 +9,13 @@ export type AuthData = {
     password: string;
 }
 
-const JWT_SECRET = 'your_jwt_secret';
+const getJwtSecret = (): string => {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+        throw new Error('JWT_SECRET environment variable is required');
+    }
+    return secret;
+};
 
 export const generateAuthData = (users: UserData[]): AuthData[] => {
     const count = users.length;
@@ -45,7 +51,7 @@ export class AuthRepository {
 
     public verifyToken = (token: string): string => {
         try {
-            const decoded = jwt.verify(token, JWT_SECRET);
+            const decoded = jwt.verify(token, getJwtSecret());
             return (decoded as JwtPayload)?.id || '';
         } catch (err) {
             const logger = log4js.getLogger();
@@ -60,7 +66,7 @@ export class AuthRepository {
         let token = '';
         if (authRecord && this.checkCredentials(login, password)) {
             const userId = authRecord.userId;
-            token = jwt.sign({ id: userId }, JWT_SECRET, { expiresIn: '1h' });
+            token = jwt.sign({ id: userId }, getJwtSecret(), { expiresIn: '1h' });
         }
         if (token) {
             logger.info("AuthRepository.login. User is authenticated", login, password);

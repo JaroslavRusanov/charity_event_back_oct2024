@@ -23,16 +23,16 @@
 
 ## Как запустить локально проект (backend)
 ### Перед началом
-- переименовать файл `.env-example` в `env`
+- скопировать `.env-example` в `.env` и при желании поменять `JWT_SECRET` (без него сервер не стартует)
+- `SIMULATE_ERRORS=true` включает намеренные `500`-е (каждый 5-й запрос) для проверки обработки ошибок на фронте; `false` — отключает
 ### Локальный дев-сервер (основной способ запуска)
 - `npm install`
 - `npm run build`
 - `npm run dev`
 ### Docker (опционально, если вдруг захотите)
-- `npm install`
-- `npm run build`
-- `docker build -t charity_back .`
-- `docker run -p 4040:4040 charity_back`
+- `cp .env-example .env` и задать `JWT_SECRET`
+- `docker compose up -d --build`
+- Подробная инструкция по деплою на VPS — в [DEPLOY.md](./DEPLOY.md)
 ### Использование локального API
 Стучимся в эндпойнты, как на примере: `http://localhost:4040/auth`
 

@@ -15,6 +15,11 @@ import {AuthRepository} from "./src/data/Auth";
 // envs
 dotenv.config();
 
+if (!process.env.JWT_SECRET) {
+    console.error('JWT_SECRET environment variable is required');
+    process.exit(1);
+}
+
 // express engine
 const app = express();
 
@@ -32,8 +37,14 @@ const openApiDocumentation = YAML.load('./apispec2.yaml');
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocumentation));
 
 // ERROR MIDDLEWARE
+// Random server errors are used by the frontend to test error handling.
+// Set SIMULATE_ERRORS=false to disable them (recommended for production).
+const SIMULATE_ERRORS = process.env.SIMULATE_ERRORS?.toLowerCase() !== 'false';
 let ERROR_REQUEST_NUMBER = 1;
 const errorMiddleware = (req: Request, res: Response, next: NextFunction) => {
+    if (!SIMULATE_ERRORS) {
+        return next();
+    }
     const logger = log4js.getLogger();
     logger.info("ERROR_MIDDLEWARE request log: ", req?.originalUrl, req?.body);
     if (ERROR_REQUEST_NUMBER % 5 === 0) {

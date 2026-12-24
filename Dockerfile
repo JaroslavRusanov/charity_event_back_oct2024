@@ -1,15 +1,29 @@
-FROM node:21-alpine
+FROM node:20-alpine AS build
 
 WORKDIR /app
 
 COPY package*.json ./
+RUN npm ci
 
-RUN npm install
+COPY tsconfig.json index.ts ./
+COPY src ./src
 
-COPY . .
+RUN npx tsc
+
+FROM node:20-alpine
+
+WORKDIR /app
+ENV NODE_ENV=production
+
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+COPY --from=build /app/build ./build
+COPY apispec2.yaml ./
 
 ENV PORT=4040
-
 EXPOSE 4040
 
-CMD ["npm", "start"]
+USER node
+
+CMD ["node", "build/index.js"]

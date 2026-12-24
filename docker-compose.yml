@@ -1,10 +1,33 @@
 services:
   app:
+    build: .
     container_name: charity_back
-    build:
-      context: .
-      dockerfile: Dockerfile
-    ports:
-      - '4040:4040'
+    restart: unless-stopped
     environment:
-      - PORT=4040
+      PORT: 4040
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      SIMULATE_ERRORS: ${SIMULATE_ERRORS:-false}
+    expose:
+      - "4040"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: charity_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  caddy_data:
+  caddy_config:
