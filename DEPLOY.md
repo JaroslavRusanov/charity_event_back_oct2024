@@ -15,27 +15,24 @@ git push
 Подключиться: `ssh <SSH_USER>@<SERVER_IP>`.
 
 ```bash
-# отдельный пользователь с sudo
+# пользователь <SSH_USER> (если ещё не создан провайдером)
 adduser <SSH_USER>
 usermod -aG sudo <SSH_USER>
-
-# скопировать SSH-ключ root-а новому пользователю
-rsync --archive --chown=<SSH_USER>:<SSH_USER> /root/.ssh /home/<SSH_USER>
-
-# файрвол
-ufw allow OpenSSH
-ufw allow 80/tcp
-ufw allow 443/tcp
-ufw enable
 ```
 
-Проверить вход под `<SSH_USER>` в отдельном терминале, и только потом отключить парольный вход:
+
+Только после проверки входа под `<SSH_USER>` по ключу (в отдельном терминале, не закрывая текущую сессию) отключить парольный вход. На Ubuntu 24.04 проверьте drop-in файлы, иначе `50-cloud-init.conf` может перебить настройку:
 
 ```bash
-sudo sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
+sudo grep -rn -E 'PasswordAuthentication|PermitRootLogin' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/
+sudo sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf
 sudo sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
+sudo sshd -t
+sudo sshd -T | grep -E 'passwordauthentication|permitrootlogin|pubkeyauthentication'
 sudo systemctl reload ssh
 ```
+
+Ожидаемо в выводе `sshd -T`: `passwordauthentication no`, `permitrootlogin no`, `pubkeyauthentication yes`.
 
 ## 2. Установить Docker (под <SSH_USER>)
 
