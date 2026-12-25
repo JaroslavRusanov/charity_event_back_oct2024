@@ -21,21 +21,44 @@
 - общетехнические - [тут](./requirements/Common.md)
 - ❗подробные - [тут](./requirements/user-scenarios.md)
 
-## Как запустить локально проект (backend)
-### Перед началом
-- скопировать `.env-example` в `.env` и при желании поменять `JWT_SECRET` (без него сервер не стартует)
-- `SIMULATE_ERRORS=true` включает намеренные `500`-е (каждый 5-й запрос) для проверки обработки ошибок на фронте; `false` — отключает
-### Локальный дев-сервер (основной способ запуска)
-- `npm install`
-- `npm run build`
-- `npm run dev`
-### Docker (опционально, если вдруг захотите)
-- `cp .env-example .env` и задать `JWT_SECRET`
-- `docker compose up -d --build`
-- Подробная инструкция по деплою на VPS — в [DEPLOY.md](./DEPLOY.md)
-### Использование локального API
-Стучимся в эндпойнты, как на примере: `http://localhost:4040/auth`
+## Установка и запуск бэкенда
+
+Требования: Node.js 20+ и npm (либо Docker).
+
+### Локально
+
+1. Установить зависимости:
+   ```bash
+   npm install
+   ```
+2. Создать `.env` на основе примера и задать `JWT_SECRET`:
+   ```bash
+   cp .env-example .env
+   # JWT_SECRET — обязателен, иначе сервер не стартует. Сгенерировать:
+   openssl rand -hex 32
+   ```
+   `SIMULATE_ERRORS=true` включает намеренные `500`-е (каждый 5-й запрос) для проверки обработки ошибок на фронте; `false` — отключает. `PORT` по умолчанию `4040`.
+3. Собрать и запустить:
+   ```bash
+   npm run build
+   npm run dev   # разработка (nodemon + ts-node)
+   ```
+   Для запуска собранной версии:
+   ```bash
+   npm start     # node build/index.js
+   ```
+
+### Docker
+
+```bash
+cp .env-example .env   # указать JWT_SECRET
+docker compose up -d --build
+```
+
+- API: http://localhost:4040/api-docs/
+- Проверка авторизации: `testUser0@test.com` / `password0`
+- Деплой на VPS и автодеплой через GitHub Actions — в [DEPLOY.md](./DEPLOY.md)
 
 ## OpenAPI спецификация
-- файл: `./apispec.yaml`
-- эндпоинт: `/api-docs` (после запуска бэка переходите на http://localhost:4040/api-docs)
+- файл: `./apispec2.yaml`
+- эндпоинт: `/api-docs/` (после запуска бэка переходите на http://localhost:4040/api-docs/)
