@@ -21,6 +21,8 @@ services:
     restart: unless-stopped
     ports:
       - "80:80"
+      - "443:443"
+      - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - /home/<SSH_USER>/charity_frontend/dist:/srv:ro

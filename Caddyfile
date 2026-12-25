@@ -1,4 +1,4 @@
-:80 {
+<SERVER_DOMAIN> {
 	handle /api/* {
 		reverse_proxy app:4040
 	}
