@@ -28,7 +28,8 @@ jobs:
           ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "$SSH_USER@$SSH_HOST" 'bash -s' <<'EOF'
           set -euo pipefail
           cd /opt/charity_back
-          git pull --ff-only
+          git fetch origin main
+          git reset --hard origin/main
           docker compose up -d --build
           docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
           SITE_ADDRESS=$(grep -E '^SITE_ADDRESS=' .env | cut -d= -f2-)
