@@ -101,9 +101,33 @@ docker compose ps
 docker compose logs -f app
 ```
 
+## 5.1. Фронтенд (React/Vite)
+
+Фронтенд раздаётся тем же Caddy на порту 80: `/api/*` и `/api-docs*` проксируются в `app:4040`, остальное — статика из `/srv` с SPA-fallback на `index.html`.
+
+- Репозиторий фронта на сервере: `/home/<SSH_USER>/charity_frontend` (`/opt` недоступен без sudo-пароля).
+- В `src/API/RTKQuery/routes.ts` используется относительный `apiPath = "/"`, поэтому запросы идут на тот же origin (`/api/...`).
+- В `docker-compose.yml` дистрибутив смонтирован в Caddy: `/home/<SSH_USER>/charity_frontend/dist:/srv:ro`.
+
+Сборка и загрузка статики (выполняется на локальной машине, `rsync` на сервере не установлен):
+
+```bash
+cd /path/to/Charity-market-platform
+npm ci && npm run build
+tar -czf - -C dist . | ssh -i ~/.ssh/id_ed25519 <SSH_USER>@<SERVER_IP> \
+  'rm -rf /home/<SSH_USER>/charity_frontend/dist && mkdir -p /home/<SSH_USER>/charity_frontend/dist && tar -xzf - -C /home/<SSH_USER>/charity_frontend/dist'
+
+# обновить исходники на сервере (по желанию)
+ssh -i ~/.ssh/id_ed25519 <SSH_USER>@<SERVER_IP> 'cd /home/<SSH_USER>/charity_frontend && git pull --ff-only'
+```
+
+Для локальной разработки `npm run dev` проксирует `/api` на `http://<SERVER_IP>` (см. `vite.config.ts`).
+
 ## 6. Проверка с локальной машины
 
 ```bash
+curl -s -o /dev/null -w 'frontend: %{http_code}\n' http://<SERVER_IP>/
+curl -s -o /dev/null -w 'SPA fallback: %{http_code}\n' http://<SERVER_IP>/catalog
 curl -s -o /dev/null -w 'api-docs: %{http_code}\n' http://<SERVER_IP>/api-docs/
 
 TOKEN=$(curl -s -X POST http://<SERVER_IP>/api/auth \
@@ -134,13 +158,7 @@ docker compose up -d --build
 ## 8. Когда появится домен и HTTPS
 
 1. A-запись домена (например, `api.example.com`) → `<SERVER_IP>`.
-2. В `Caddyfile` заменить содержимое на:
-
-   ```
-   api.example.com {
-       reverse_proxy app:4040
-   }
-   ```
+2. В `Caddyfile` заменить `:80` на `example.com` (блоки `handle` оставить как есть — Caddy сам редиректит HTTP на HTTPS и получит сертификат).
 
 3. В `docker-compose.yml` у сервиса `caddy` добавить проброс 443:
 

@@ -1,15 +1,15 @@
 :80 {
-    handle /api/* {
-        reverse_proxy app:4040
-    }
+	handle /api/* {
+		reverse_proxy app:4040
+	}
 
-    handle /api-docs* {
-        reverse_proxy app:4040
-    }
+	handle /api-docs* {
+		reverse_proxy app:4040
+	}
 
-    handle {
-        root * /srv
-        try_files {path} /index.html
-        file_server
-    }
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
 }
