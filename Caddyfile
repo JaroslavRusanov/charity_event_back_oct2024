@@ -1,4 +1,4 @@
-<SERVER_DOMAIN> {
+{$SITE_ADDRESS} {
 	handle /api/* {
 		reverse_proxy app:4040
 	}

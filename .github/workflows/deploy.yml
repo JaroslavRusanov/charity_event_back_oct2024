@@ -31,7 +31,6 @@ jobs:
           git pull --ff-only
           docker compose up -d --build
           docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+          SITE_ADDRESS=$(grep -E '^SITE_ADDRESS=' .env | cut -d= -f2-)
+          curl -fsS --retry 10 --retry-delay 3 "https://$SITE_ADDRESS/api-docs/" -o /dev/null
           EOF
-
-      - name: Smoke test
-        run: curl -fsS --retry 10 --retry-delay 3 https://<SERVER_DOMAIN>/api-docs/ -o /dev/null

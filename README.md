@@ -55,8 +55,9 @@ git clone https://github.com/JaroslavRusanov/charity_event_back_oct2024.git
 cd charity_event_back_oct2024
 
 cp .env-example .env
-# в .env задать JWT_SECRET (обязательно) и SIMULATE_ERRORS=false для сервера
+# в .env задать JWT_SECRET (обязательно), SITE_ADDRESS и SIMULATE_ERRORS=false для сервера
 # пример: sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/" .env
+# SITE_ADDRESS=:80 — локальный HTTP; SITE_ADDRESS=example.com — HTTPS на домене
 
 docker compose up -d --build
 docker compose ps
@@ -65,11 +66,11 @@ docker compose logs --tail=30 app
 
 Контейнеры:
 - `charity_back` — Express API на `4040` (наружу не публикуется, доступен только внутри Docker-сети);
-- `charity_caddy` — Caddy на `80`/`443`: проксирует `/api/*` и `/api-docs*` на `app:4040`, раздаёт статику фронта из `/home/<SSH_USER>/charity_frontend/dist`, автоматически выпускает HTTPS-сертификат.
+- `charity_caddy` — Caddy на `80`/`443`: проксирует `/api/*` и `/api-docs*` на `app:4040`, раздаёт статику фронта из `/opt/charity_frontend/dist`, автоматически выпускает HTTPS-сертификат для `SITE_ADDRESS`.
 
 Проверка:
 - локально: http://localhost:4040/api-docs/
-- на сервере: https://<SERVER_DOMAIN>/api-docs/
+- на сервере: `https://<SERVER_DOMAIN>/api-docs/`
 - авторизация: `testUser0@test.com` / `password0`
 
 Автодеплой: пуш в `main` запускает GitHub Actions (`.github/workflows/deploy.yml`) — сервер делает `git pull`, `docker compose up -d --build` и перезагружает Caddy. Секреты и первичная настройка VPS — в [DEPLOY.md](./DEPLOY.md).

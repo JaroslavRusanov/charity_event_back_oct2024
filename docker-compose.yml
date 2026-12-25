@@ -19,13 +19,15 @@ services:
     image: caddy:2-alpine
     container_name: charity_caddy
     restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?SITE_ADDRESS is required}
     ports:
       - "80:80"
       - "443:443"
       - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - /home/<SSH_USER>/charity_frontend/dist:/srv:ro
+      - /opt/charity_frontend/dist:/srv:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
