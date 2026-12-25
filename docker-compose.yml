@@ -23,7 +23,7 @@ services:
       - "80:80"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ../charity_frontend/dist:/srv:ro
+      - /home/<SSH_USER>/charity_frontend/dist:/srv:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
